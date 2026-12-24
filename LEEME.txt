@@ -1,0 +1,5 @@
+My Interventor - instalar en iPhone
+1) Sube esta carpeta a un hosting https (GitHub Pages, Netlify Drop...). Hace falta https: abrir index.html desde Archivos no instala la app.
+2) Abre la direccion en SAFARI en el iPhone (no en Chrome).
+3) Pulsa Compartir -> "Anadir a pantalla de inicio" -> Anadir.
+4) Abre la app una vez con cobertura para que se guarde sin conexion.
