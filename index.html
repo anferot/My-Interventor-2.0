@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#112f46">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -69,7 +70,7 @@ header .wrap{padding-block:14px 12px;display:grid;gap:10px}
 .fx{font-size:.7em;opacity:.85}
 @keyframes otb{50%{opacity:.15}}
 @media (prefers-reduced-motion:reduce){.ot{animation:none}}
-.bk-a{--c:#f07d1a}.bk-p{--c:#2f9bff}.bk-f{--c:#a874e0}
+.bk-b{--c:#e69a00}.bk-a{--c:#f07d1a}.bk-p{--c:#2f9bff}.bk-f{--c:#a874e0}
 @keyframes bk{0%{background:var(--c);border-color:var(--c);color:#fff}50%{background:transparent;color:var(--hdr-fg)}}
 @media (prefers-reduced-motion:reduce){.chip.bk{animation:none;background:var(--c);border-color:var(--c);color:#fff}}
 .stop.bk{animation:bk 1s steps(1,end) infinite;border-radius:10px;padding:2px 6px}
@@ -515,7 +516,7 @@ async function initSync(){
     db.collection(name).onSnapshot(q=>{SYNC[mp]=new Map(q.docs.map(d=>[d.id,d.data()]));
       if(!SYNC.started){if(!q.metadata.fromCache){SYNC.ready[rk]=true;syncTryStart()}}else syncOnColl(name,q)},err)});
   setTimeout(()=>clearTimeout(tm),12000)}
-function autosave(){try{crewBtn();nbarDraw()}catch(e){}const ok=persist();const e=document.getElementById("sv");if(e){const base=ok?"✓ Guardado "+new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",second:"2-digit"}):"⚠ No se puede guardar en este navegador";e.dataset.base=base;e.textContent=base+(SYNC.msg?" · "+SYNC.msg:"");e.style.color=ok?"":"#ff8a80"}}
+function autosave(){try{crewBtn();nbarDraw()}catch(e){}const ok=persist();const e=document.getElementById("sv");if(e){const base=ok?"✓ Guardado "+new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",second:"2-digit"}):"⚠ No se puede guardar en este navegador";e.dataset.base=base;e.textContent=base+(SYNC.msg?" · "+SYNC.msg:"")+" · v31dic-B";e.style.color=ok?"":"#ff8a80"}}
 window.addEventListener("pagehide",persist);document.addEventListener("visibilitychange",()=>{if(document.hidden)persist()});
 let S=load();
 
@@ -599,7 +600,7 @@ function render(){
 
   let occ=0,amb=0; const per={};cs.forEach(c=>per[c.n]=0);
   for(const id in S.seats){const cn=+id.split("-")[0];if(!(cn in per))continue;const st=status(S.seats[id]);if(st==="occ"||st==="amb"){occ++;per[cn]++}if(st==="amb")amb++}
-  $("#sum").innerHTML='<div><b>'+(cs.reduce((a,c)=>a+c.seats,0)-occ)+'</b><span>Libres</span></div><div><b>'+occ+'</b><span>Ocupadas</span></div><div class="'+nk.trim()+'"'+(nx?bka(nx):"")+'><b>'+amb+'</b><span>Bajan en la próxima</span></div>';
+  $("#sum").innerHTML='<div><b>'+(cs.reduce((a,c)=>a+c.seats,0)-occ)+'</b><span>Libres</span></div><div><b>'+occ+'</b><span>Ocupadas</span></div><div class="'+(nk.trim()||(amb>0?'bk bk-b':''))+'"'+(nx?bka(nx):"")+'><b>'+amb+'</b><span>Bajan en la próxima</span></div>';
   $("#tabs").innerHTML=cs.map(c=>'<button type="button" role="tab" class="tab" data-c="'+c.n+'" aria-selected="'+(S.coach===c.n)+'"><b>'+c.name+'</b><span>'+per[c.n]+'/'+c.seats+'</span>'+((c.ico||[]).length?'<span>'+c.ico.map(x=>x==="WC"?"🚻":"⚡").join(" ")+'</span>':'')+'</button>').join("");
   renderAssistPanel(coachMap);
   renderBikePanel(coachMap);
@@ -699,7 +700,7 @@ function fillDest(from,sel){
   $("#selD").disabled=!from;
 }
 function openSeatModal(id){
-  curSeat=id; const [c,n]=curSeat.split("-"), p=S.seats[curSeat], ord=order();
+  curSeat=id; const [c,n]=curSeat.split("-"), p0=S.seats[curSeat], ord=order(), gone=!!(p0&&p0.o&&status(p0)==="free"), p=gone?null:p0;
   {const c9=coaches().find(x=>x.n===+c)||{off:0};$("#seatTitle").textContent="Plaza "+lab(c9.off+ +n,c9)+" · coche "+c}
   $("#selO").innerHTML='<option value="">Sin viajero (solo nota)</option>'+ord.slice(0,-1).map(s=>'<option>'+s+'</option>').join("");
   const has=p&&p.o&&ord.indexOf(p.o)>=0&&ord.indexOf(p.o)<ord.length-1;
@@ -707,8 +708,8 @@ function openSeatModal(id){
   $("#seatNote").value=(p&&p.note)||"";$("#chkBike").checked=!!(p&&p.bike);$("#chkPet").checked=!!(p&&p.pet);
   document.querySelectorAll('#fSeat input[name="assist"]').forEach(r=>{r.checked=(r.value===(p&&p.pmr?"2":p&&p.assist?"1":"0"))});
   $("#selO").value=o; fillDest(o,p&&p.d);
-  $("#seatInfo").textContent=p&&p.o?"Viajero registrado: "+p.o+" → "+p.d+(p.pmr?" · PMR":p.assist?" · Con asistencia":"")+(p.bike?" · 🚲 asociada a una plaza de bicicleta":"")+".":"Plaza sin viajero. Indica dónde sube y dónde baja.";
-  $("#seatDel").hidden=!p;
+  $("#seatInfo").textContent=p&&p.o?"Viajero registrado: "+p.o+" → "+p.d+(p.pmr?" · PMR":p.assist?" · Con asistencia":"")+(p.bike?" · 🚲 asociada a una plaza de bicicleta":"")+".":(gone?"Plaza libre (el viajero anterior, "+p0.o+" → "+p0.d+", ya bajó). Origen: parada actual; indica el destino. Puedes cambiar el origen.":"Plaza sin viajero. Indica dónde sube y dónde baja.");
+  $("#seatDel").hidden=!p0;
   show("#dSeat");
 }
 $("#coach").onclick=e=>{const b=e.target.closest(".seat");if(!b)return;if(b.dataset.bid)openBike(b.dataset.bid);else openSeatModal(b.dataset.id)};
